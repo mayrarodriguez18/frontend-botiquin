@@ -6,28 +6,36 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Menu as MenuIcon, X as XIcon, Users, Tag, MapPin, Pill,
   Box, Layers, BarChart, ChevronDown, ChevronRight, LogOut,
-  Settings, Activity, Image as ImageIcon, Loader2,
+  Settings, Activity, Image as ImageIcon, Loader2, Send, ArrowRightLeft, Truck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import { fetchLogoUrl } from "@/lib/utils";
+import { distribucionesService } from "@/services/distribuciones.service";
 
 type Section = {
   label: string;
   icon: typeof Users;
   roles: string[];
-  items: { label: string; href: string; icon: typeof Users; color: string }[];
+  items: { label: string; href: string; icon: typeof Users; color: string; roles?: string[] }[];
 };
 
 const sections: Section[] = [
   {
-    label: "Gestión",
-    icon: Settings,
+    label: "Administración",
+    icon: Users,
+    roles: ["ADMINGENERAL"],
+    items: [
+      { label: "Admin médicos", href: "/usuarios", icon: Users, color: "bg-emerald-100 text-emerald-600" },
+      { label: "Centros", href: "/centros_salud", icon: MapPin, color: "bg-amber-100 text-amber-600" },
+      { label: "Categorías", href: "/categorias", icon: Tag, color: "bg-violet-100 text-violet-600" },
+    ],
+  },
+  {
+    label: "Medicamentos",
+    icon: Pill,
     roles: ["ADMINGENERAL", "ADMINMEDICO"],
     items: [
-      { label: "Usuarios", href: "/usuarios", icon: Users, color: "bg-emerald-100 text-emerald-600" },
-      { label: "Categorías", href: "/categorias", icon: Tag, color: "bg-violet-100 text-violet-600" },
-      { label: "Centros", href: "/centros_salud", icon: MapPin, color: "bg-amber-100 text-amber-600" },
       { label: "Medicamentos", href: "/medicamentos", icon: Pill, color: "bg-pink-100 text-pink-600" },
     ],
   },
@@ -38,12 +46,22 @@ const sections: Section[] = [
     items: [
       { label: "Inventario", href: "/inventario", icon: Box, color: "bg-sky-100 text-sky-600" },
       { label: "Lotes", href: "/lotes", icon: Layers, color: "bg-rose-100 text-rose-600" },
+      { label: "Distribución", href: "/distribucion", icon: Send, color: "bg-violet-100 text-violet-600", roles: ["ADMINGENERAL"] },
+      { label: "Entradas y Salidas", href: "/movimientos", icon: ArrowRightLeft, color: "bg-teal-100 text-teal-600" },
+    ],
+  },
+  {
+    label: "Distribuciones",
+    icon: Truck,
+    roles: ["ADMINGENERAL", "ADMINMEDICO"],
+    items: [
+      { label: "Distribuciones", href: "/distribuciones", icon: Truck, color: "bg-indigo-100 text-indigo-600" },
     ],
   },
   {
     label: "Reportes",
     icon: BarChart,
-    roles: ["ADMINGENERAL", "ADMINMEDICO"],
+    roles: ["ADMINGENERAL", "ADMINCENTRO"],
     items: [
       { label: "Reportes", href: "/reportes", icon: BarChart, color: "bg-lime-100 text-lime-600" },
     ],
@@ -58,14 +76,33 @@ const sections: Section[] = [
   },
 ];
 
+const RUTAS_POR_ROL: Record<string, string[]> = {
+  ADMINGENERAL: [
+    "/usuarios",
+    "/categorias",
+    "/centros_salud",
+    "/medicamentos",
+    "/inventario",
+    "/lotes",
+    "/distribucion",
+    "/movimientos",
+    "/distribuciones",
+    "/reportes",
+    "/configuracion",
+  ],
+  ADMINMEDICO: ["/medicamentos", "/inventario", "/lotes", "/movimientos", "/distribuciones"],
+  ADMINCENTRO: ["/inventario", "/lotes", "/movimientos", "/reportes"],
+};
+
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, loading, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const [expandedSections, setExpandedSections] = useState<string[]>(["Gestión", "Inventario", "Reportes"]);
+  const [expandedSections, setExpandedSections] = useState<string[]>(["Administración", "Medicamentos", "Inventario", "Distribuciones", "Reportes"]);
   const [logoSrc, setLogoSrc] = useState("");
+  const [pendientesDistribucion, setPendientesDistribucion] = useState(0);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -78,9 +115,36 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, []);
 
   const roleName = user?.rol?.nombre_rol || "";
-  const visibleSections = sections.filter(
-    (s) => s.roles.includes(roleName)
-  );
+
+  useEffect(() => {
+    if (loading || !user || !roleName) return;
+    const rutas = RUTAS_POR_ROL[roleName] ?? [];
+    const tieneAcceso = rutas.some(
+      (ruta) => pathname === ruta || pathname.startsWith(`${ruta}/`),
+    );
+    if (!tieneAcceso) {
+      router.replace(roleName === "ADMINMEDICO" ? "/medicamentos" : "/inventario");
+    }
+  }, [loading, user, roleName, pathname, router]);
+
+  useEffect(() => {
+    if (loading || !user || !roleName) return;
+    distribucionesService
+      .findAll()
+      .then((data) => {
+        setPendientesDistribucion(
+          Array.isArray(data) ? data.filter((d) => d.estado === "PENDIENTE").length : 0,
+        );
+      })
+      .catch(() => setPendientesDistribucion(0));
+  }, [loading, user, roleName, pathname]);
+
+  const visibleSections = sections
+    .map((s) => ({
+      ...s,
+      items: s.items.filter((item) => !item.roles || item.roles.includes(roleName)),
+    }))
+    .filter((s) => s.roles.includes(roleName) && s.items.length > 0);
 
   const toggleSection = (label: string) => {
     setExpandedSections((prev) =>
@@ -156,6 +220,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                               <Icon className="h-3.5 w-3.5" />
                             </div>
                             {!collapsed && <span className="ml-3">{item.label}</span>}
+                            {item.href === "/distribuciones" && pendientesDistribucion > 0 && (
+                              <span className="ml-auto rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white">
+                                {pendientesDistribucion}
+                              </span>
+                            )}
                           </Link>
                         </li>
                       );
@@ -239,9 +308,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                             key={item.href}
                             href={item.href}
                             onClick={() => setMenuOpen(false)}
-                            className={`block rounded-lg px-3 py-2 text-sm font-medium transition ${pathname === item.href ? "bg-white text-slate-900 shadow" : "text-slate-700 hover:bg-white hover:shadow"}`}
+                            className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition ${pathname === item.href ? "bg-white text-slate-900 shadow" : "text-slate-700 hover:bg-white hover:shadow"}`}
                           >
                             {item.label}
+                            {item.href === "/distribuciones" && pendientesDistribucion > 0 && (
+                              <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white">
+                                {pendientesDistribucion}
+                              </span>
+                            )}
                           </Link>
                         ))}
                       </div>

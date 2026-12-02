@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -89,9 +90,15 @@ export default function LoginPage() {
           {error ? <p className="text-sm text-red-600">{error}</p> : null}
 
           <Button type="submit" className="w-full bg-sky-600 text-white hover:bg-sky-700" disabled={loading}>
-            {loading ? "Entrando..." : "Entrar"}
+            {loading ? "Entrando..." : "Iniciar sesión"}
           </Button>
         </form>
+
+        <div className="mt-6 text-center">
+          <Link href="/register" className="text-sm font-medium text-sky-700 hover:underline">
+            Registrar un usuario
+          </Link>
+        </div>
       </div>
     </div>
   );

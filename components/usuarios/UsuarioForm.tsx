@@ -32,8 +32,9 @@ export default function UsuarioForm({ rol, estado, onRolChange, onEstadoChange, 
         <Select value={rol} onValueChange={onRolChange}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="1">Administrador</SelectItem>
-            <SelectItem value="2">Médico</SelectItem>
+            <SelectItem value="1">Administrador general</SelectItem>
+            <SelectItem value="2">Admin médico</SelectItem>
+            <SelectItem value="3">Admin de centro</SelectItem>
           </SelectContent>
         </Select>
       </div>

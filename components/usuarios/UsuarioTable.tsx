@@ -25,7 +25,7 @@ export default function UsuarioTable({ usuarios, onEdit, onDelete }: UsuarioTabl
                 <td className="p-4 text-slate-500">{u.username}</td>
                 <td className="p-4">
                   <span className="px-2 py-1 rounded-full bg-slate-100 text-xs font-semibold">
-                    {u.rol?.nombre || (u.id_rol === 1 ? 'Administrador' : 'Médico')}
+                    {u.rol?.nombre_rol || (u.id_rol === 1 ? 'Administrador general' : u.id_rol === 2 ? 'Admin médico' : 'Admin de centro')}
                   </span>
                 </td>
                 <td className="p-4">

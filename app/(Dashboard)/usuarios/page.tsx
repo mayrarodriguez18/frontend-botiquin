@@ -117,15 +117,15 @@ export default function UsuariosPage() {
   return (
     <div className="flex-1 space-y-8 p-8 pt-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-3xl font-bold tracking-tight">Control de Personal</h2>
+        <h2 className="text-3xl font-bold tracking-tight">Administradores Médicos</h2>
         <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-emerald-600 hover:bg-emerald-700">+ Nuevo Usuario</Button>
+            <Button className="bg-emerald-600 hover:bg-emerald-700">            + Nuevo Admin Médico</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Registrar Nuevo Usuario</DialogTitle>
-              <DialogDescription>Completa los datos del nuevo personal.</DialogDescription>
+              <DialogTitle>Registrar Admin Médico</DialogTitle>
+              <DialogDescription>Completa los datos del administrador médico.</DialogDescription>
             </DialogHeader>
             {error && <p className="text-sm text-red-600 bg-red-50 rounded p-2">{error}</p>}
             <UsuarioForm
@@ -143,7 +143,7 @@ export default function UsuariosPage() {
         <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</div>
       )}
 
-      {/* Edit Dialog */}
+      
       <Dialog open={!!editingUser} onOpenChange={(open) => { if (!open) { setEditingUser(null); setError(""); } }}>
         <DialogContent>
           <DialogHeader>
@@ -165,7 +165,7 @@ export default function UsuariosPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation Dialog */}
+      
       <Dialog open={!!deletingUser} onOpenChange={(open) => { if (!open) { setDeletingUser(null); setError(""); } }}>
         <DialogContent>
           <DialogHeader>

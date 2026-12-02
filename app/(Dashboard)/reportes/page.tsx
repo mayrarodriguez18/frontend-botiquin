@@ -94,7 +94,7 @@ export default function ReportesPage() {
         </div>
       </div>
 
-      {/* Tab: Resumen */}
+     
       {tab === "resumen" && resumen && (
         <div className="grid gap-4 md:grid-cols-4">
           <Card>
@@ -133,7 +133,7 @@ export default function ReportesPage() {
               <p className="text-2xl font-bold text-emerald-600">{resumen.totalStock} u.</p>
             </CardContent>
           </Card>
-          {/* Resumen visual */}
+         
           <Card className="md:col-span-4">
             <CardHeader>
               <CardTitle className="text-lg">Estado de Lotes</CardTitle>
@@ -154,7 +154,7 @@ export default function ReportesPage() {
         </div>
       )}
 
-      {/* Tab: Próximos a vencer */}
+     
       {tab === "proximos" && (
         <Card>
           <CardHeader>
@@ -194,7 +194,7 @@ export default function ReportesPage() {
         </Card>
       )}
 
-      {/* Tab: Vencidos */}
+     
       {tab === "vencidos" && (
         <Card>
           <CardHeader>
@@ -234,7 +234,7 @@ export default function ReportesPage() {
         </Card>
       )}
 
-      {/* Tab: Stock General */}
+      
       {tab === "stock" && (
         <div className="space-y-6">
           <div className="flex items-center justify-between">
@@ -272,7 +272,7 @@ export default function ReportesPage() {
             </CardContent>
           </Card>
 
-          {/* Stock por centro */}
+          
           <Card>
             <CardHeader>
               <CardTitle className="text-lg">Stock por Centro de Salud</CardTitle>

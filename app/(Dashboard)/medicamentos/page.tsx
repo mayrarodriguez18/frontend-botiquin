@@ -92,7 +92,7 @@ export default function MedicamentosWebPage() {
 
           <div className="lg:col-span-2">
             <h3 className="text-sm font-black text-slate-400 uppercase tracking-widest mb-4">
-              Fármacos Registrados ({medicamentos.length})
+              Medicamentos registrados ({medicamentos.length})
             </h3>
             {loading ? (
               <p className="text-sm text-slate-500 animate-pulse">Cargando medicamentos...</p>

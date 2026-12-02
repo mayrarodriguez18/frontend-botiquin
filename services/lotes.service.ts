@@ -44,4 +44,13 @@ export const lotesService = {
     }),
 
   eliminar: (id: number) => apiFetch(`/lotes/${id}`, { method: "DELETE" }),
+
+  distribuir: (data: {
+    id_centro_destino: number;
+    items: { id_inventario: number; cantidad: number }[];
+  }) =>
+    apiFetch("/lotes/distribuir", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
 };

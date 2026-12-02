@@ -10,6 +10,8 @@ export interface CentroSalud {
 export const centrosService = {
   findAll: () => apiFetch<CentroSalud[]>("/centros-salud"),
 
+  findAllPublicos: () => apiFetch<CentroSalud[]>("/centros-salud/publicos"),
+
   findOne: (id: number) => apiFetch<CentroSalud>(`/centros-salud/${id}`),
 
   create: (data: { nombre: string; direccion?: string }) =>
